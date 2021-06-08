@@ -47,3 +47,148 @@ SELECT * WHERE {
 } 
 
 ```
+
+## Example 2
+
+### CQL
+
+```txt
+
+[Encounter] A where A.status = 'completed'
+
+QUERY(
+	FILTER(
+		ITERATE('Encounter') as A,
+		EQUALS(
+			FIELD(
+				ALIAS_REF('A'),
+				'status'
+			),
+			'completed'
+		)
+	),
+	RETURN(ALIAS_REF('A'))
+)
+
+```
+
+## Example 3
+
+### CQL
+
+```txt
+
+[Patient] A with [Observation] B such that B.code.text = 'Calcium' and B.valueQuantity > 10'mg' and B.subject = A
+QUERY(
+	FILTER(
+		ITERATE('Patient') as A,
+		EXISTS(
+			ITERATE('Observation') as B,
+			AND(
+				EQUALS(
+					FIELD(
+						FIELD(
+							ALIAS_REF('B'),
+							'code'
+						),
+						'text'
+					),
+					'Calcium'
+				),
+				MORE(
+					FIELD(
+						ALIAS_REF('B'),
+						'valueQuantity'
+					),
+					QUANTITY(
+						10,
+						'mg'
+					)
+				),
+				EQUALS(
+					FIELD(
+						ALIAS_REF('B'),
+						'subject'
+					),
+					ALIAS_REF('A')
+				)
+			)
+		)
+	),
+	RETURN(ALIAS_REF('A'))
+)
+
+```
+
+## Example 4
+
+### CQL
+
+```txt
+
+[Patient] A with [Observation] B such that B.code.text = 'Calcium' and B.valueQuantity.value > 10 and B.subject = A
+QUERY(
+	FILTER(
+		ITERATE('Patient') as A,
+		EXISTS(
+			ITERATE('Observation') as B,
+			AND(
+				EQUALS(
+					FIELD(
+						FIELD(
+							ALIAS_REF('B'),
+							'code'
+						),
+						'text'
+					),
+					'Calcium'
+				),
+				MORE(
+					FIELD(
+						FIELD(
+							ALIAS_REF('B'),
+							'valueQuantity'
+						),
+						'value'
+					),
+					10
+				),
+				EQUALS(
+					FIELD(
+						ALIAS_REF('B'),
+						'subject'
+					),
+					ALIAS_REF('A')
+				)
+			)
+		)
+	),
+	RETURN(ALIAS_REF('A'))
+)
+
+```
+
+## Example 5
+
+### CQL
+
+```txt
+
+[Patient] A with [Encounter] B such that B.subject = A
+QUERY(
+	FILTER(
+		ITERATE('Patient') as A,
+		EXISTS(
+			ITERATE('Encounter') as B,
+			EQUALS(
+				FIELD(
+					ALIAS_REF('B'),
+					'subject'
+				),
+				ALIAS_REF('A')
+			)
+		)
+	),
+	RETURN(ALIAS_REF('A'))
+)
+```
