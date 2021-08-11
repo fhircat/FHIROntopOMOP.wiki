@@ -32,7 +32,9 @@
 
 ```
 * in OMOP, the value of the gender is a concept id (gender_concept_id). We need to consider a function that can covert concept id into code representation
+   * join query across person and concept tables
 * the datatype of the :Patient.address is Address. It maps to the Location reference. how to get values from a reference is a challenge.
+   * Patient.address [ rr:template "http://hl7.org/fhir/Location/{location_id}/Location.address" ]
 * need to handle extensions - Race and Ethnicity
 
 
