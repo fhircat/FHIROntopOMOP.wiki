@@ -36,6 +36,71 @@
 * need to handle extensions - Race and Ethnicity
 
 
+## # provider -> :Practitioner
+
+```ttl
+[] # provider -> :Practitioner
+    rr:logicalTable       [ rr:tableName "provider" ] ;
+    rr:subjectMap         [ rr:template "http://hl7.org/fhir/Practitioner/{provider_id}" ] ;
+    rr:predicateObjectMap [ a                  :Paractitioner ;
+                            :Resource.id       [ :value [ rr:column "provider_id" ] ] ;
+                            :Practitioner.identifier [ :value [  rr:column "npi" ] ] ;
+                            :Practitioner.name [ :value [  rr:column "name" ] ] ;
+                            :Practitioner.gender    [ :CodeableConcept.coding [ rr:termType rr:IRI ;
+                                                                        rr:template "http://hl7.org/fhir/CodeableConcept.coding/{gender_concept_id}" ] ] ;
+                            :Practitioner.birthDate [ :value [ rr:column   "year_of_birth" ; ## only year of birth
+                                                          rr:datatype xsd:dateTime ] ] ; # 0..1 The date of birth for the individual
+                            :Practitioner.qualification [ :Practitioner.qualification.identifier [:Identifier.value [:value [rr:column "dea"]]]];
+                          ] .
 
 
- 
+[] # provider -> :PractitionerRole
+    rr:logicalTable       [ rr:tableName "provider" ] ;
+    rr:subjectMap         [ rr:template "http://hl7.org/fhir/PractitionerRole/{provider_id}" ] ;
+    rr:predicateObjectMap [ a                  :PactitionerRole ;
+                            :Resource.id       [ :value [ rr:column "provider_id" ] ] ;
+                            :PractitionerRole.speciality    [ :CodeableConcept.coding [ rr:termType rr:IRI ;
+                                                                        rr:template "http://hl7.org/fhir/CodeableConcept.coding/{specialty_concept_id}" ] ] ;
+                            :PractitionerRole.location [ rr:template "http://hl7.org/fhir/Location/{location_id}" ] ;
+                            :PractitionerRole.practitioner [ rr:template "http://hl7.org/fhir/Practitioner/{provider_id}" ] ;
+                          ] .
+
+
+
+```
+* the datatype of the Practitioner.identifier is Identifier. need to revise RDF
+* in OMOP, the value of the gender is a concept id (gender_concept_id). We need to consider a function that can covert concept id into code representation
+* only year_of_birth is available for :Practitioner.birthDate.
+
+## care_site -> :Location
+
+```ttl
+
+] # care_site -> :Location
+    rr:logicalTable       [ rr:tableName "care_site" ] ;
+    rr:subjectMap         [ rr:template "http://hl7.org/fhir/Location/{care_site_id}" ] ;
+    rr:predicateObjectMap [ a                  :Location ;
+                            :Resource.id       [ :value [ rr:column "care_site_id" ] ] ;
+                            :Location.name       [ :value [ rr:column "care_site_name" ] ] ;
+                            :Location.type    [ :CodeableConcept.coding [ rr:termType rr:IRI ;
+                                                                        rr:template "http://hl7.org/fhir/CodeableConcept.coding/{place_of_service_concept_id}" ] ] ;
+                            :Location.partOf [ rr:template "http://hl7.org/fhir/Location/{location_id}" ] ; #Address vs. location_id
+                          ] .
+
+
+[] # care_site -> :Organization
+    rr:logicalTable       [ rr:tableName "care_site" ] ;
+    rr:subjectMap         [ rr:template "http://hl7.org/fhir/Organization/{care_site_id}" ] ;
+    rr:predicateObjectMap [ a                  :Location ;
+                            :Resource.id       [ :value [ rr:column "care_site_id" ] ] ;
+                            :Organization.name       [ :value [ rr:column "care_site_name" ] ] ;
+                            :Organization.type    [ :CodeableConcept.coding [ rr:termType rr:IRI ;
+                                                                        rr:template "http://hl7.org/fhir/CodeableConcept.coding/{place_of_service_concept_id}" ] ] ;
+                            :Organization.partOf [ rr:template "http://hl7.org/fhir/Location/{location_id}" ] ; #Address vs. location_id
+                          ] .
+
+```
+* need to examine the semantics of :Location.partOf and :Organization.partOf
+* Both Location and Organization have .address -> location reference
+
+
