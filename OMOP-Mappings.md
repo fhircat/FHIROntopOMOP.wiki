@@ -31,8 +31,9 @@
 
 
 ```
-** in OMOP, the value of the gender is a concept id (gender_concept_id). We need to consider a function that can covert concept id into code representation
-** the datatype of the :Patient.address is Address. It maps to the Location reference. how to get values from a reference is a challenge.
+* in OMOP, the value of the gender is a concept id (gender_concept_id). We need to consider a function that can covert concept id into code representation
+
+* the datatype of the :Patient.address is Address. It maps to the Location reference. how to get values from a reference is a challenge.
 
 
  
