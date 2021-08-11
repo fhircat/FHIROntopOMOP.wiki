@@ -46,7 +46,7 @@
     rr:subjectMap         [ rr:template "http://hl7.org/fhir/Practitioner/{provider_id}" ] ;
     rr:predicateObjectMap [ a                  :Paractitioner ;
                             :Resource.id       [ :value [ rr:column "provider_id" ] ] ;
-                            :Practitioner.identifier [ :value [  rr:column "npi" ] ] ;
+                            :Practitioner.identifier [ :Identifier.value [ :value [  rr:column "npi" ] ] ] ;
                             :Practitioner.name [ :value [  rr:column "name" ] ] ;
                             :Practitioner.gender    [ :CodeableConcept.coding [ rr:termType rr:IRI ;
                                                                         rr:template "http://hl7.org/fhir/CodeableConcept.coding/{gender_concept_id}" ] ] ;
@@ -102,7 +102,7 @@
                           ] .
 
 ```
-* need to examine the semantics of :Location.partOf and :Organization.partOf
+* need to examine the semantics of :Location.partOf and :Organization.partOf 
 * Both Location and Organization have .address -> location reference
 
 ## location -> :Location
@@ -220,8 +220,7 @@
                                                            rr:template "http://hl7.org/fhir/Patient/{person_id}" ] ;
                             :MedicationStatement.context           [ rr:termType rr:IRI ;
                                                            rr:template "http://hl7.org/fhir/Encounter/{visit_occurrence_id}" ] ;
-                            :MedicationStatement.context           [ rr:termType rr:IRI ;
-                                                           rr:template "http://hl7.org/fhir/Patient/{person_id}" ] ;
+                            
                             :MedicationStatement.effectivePeriod     [ :Period.start [:value [ rr:column   "drug_exposure_start_datetime" ;
                                                                    rr:datatype xsd:dateTime ] ]  ;
                                                                       :Period.end [:value [ rr:column   "drug_exposure_end_datetime" ;
