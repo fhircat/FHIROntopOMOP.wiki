@@ -10,7 +10,7 @@ PREFIX fhir: <http://hl7.org/fhir/>
     a fhir:Patient ;
     fhir:Resource.id [fhir:value "392776072"^^xsd:string ];
     fhir:Patient.gender [fhir:value "male"^^xsd:string ];
-    fhir:Patient.birthDate [fhir:value  "2138-07-17T00:00:00"^^xsd:dateTime ] .       
+    fhir:Patient.birthDate [fhir:value  "2138-07-17"^^xsd:date ] .       
 
 
 ```
