@@ -90,6 +90,52 @@ SELECT DISTINCT ?patient1
 
 }
 
+````
+
+## Retrieve descendants for MedicationStatement
+
+```sparql
+
+PREFIX : <http://hl7.org/fhir/fhir.ttl#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX fhir: <http://hl7.org/fhir/>
+
+SELECT DISTINCT ?concept_id ?code ?system ?display
+        WHERE { 
+
+    ?med a fhir:MedicationStatement .
+ 	?med	fhir:MedicationStatement.subject	?patient .
+    ?med	fhir:MedicationStatement.medicationCodeableConcept	?concept_id . 
+
+  
+	?concept_id    fhir:CodeableConcept.coding [ 
+            fhir:Coding.code    [ fhir:value    ?code    ];  
+            fhir:Coding.system  [ fhir:value    ?system  ]; 
+            fhir:Coding.display [ fhir:value    ?display ] 
+	    ] .
+  
+    #FILTER ( str(?system) = 'RxNorm' ) . 
+    FILTER ( str(?code) = '11289' ) . 
+        ?x fhir:ConceptMap.sourceUri ?concept_id .
+        ?x fhir:ConceptMap.targetUri ?desc_concept_id .
+        ?x fhir:ConceptMap.group.element.target.equivalence [ fhir:value "subsumes"^^xsd:string ] .
+
+    ?desc_concept_id    fhir:CodeableConcept.coding [ 
+            fhir:Coding.code    [ fhir:value    ?code1    ];  
+            fhir:Coding.system  [ fhir:value    ?system1  ]; 
+            fhir:Coding.display [ fhir:value    ?display1 ] 
+	    ] .
+
+      #FILTER ( str(?system1) = 'RxNorm' ) . 
+    ?med1 a fhir:MedicationStatement .
+ 	?med1	fhir:MedicationStatement.subject	?patient1 .
+    ?med1	fhir:MedicationStatement.medicationCodeableConcept	?desc_concept_id . 
+
+  
+   }
 
 ```
 
