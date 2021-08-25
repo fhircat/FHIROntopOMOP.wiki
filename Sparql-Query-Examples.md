@@ -1,3 +1,50 @@
+## Retrieve descendants for condition
+
+```sparql
+PREFIX : <http://hl7.org/fhir/fhir.ttl#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX fhir: <http://hl7.org/fhir/>
+
+SELECT DISTINCT ?patient1
+        WHERE { 
+
+    ?condition a fhir:Condition .
+ 	?condition	fhir:Condition.subject	?patient .
+	?condition	fhir:Condition.code	?concept_id .
+
+  
+	?concept_id    fhir:CodeableConcept.coding [ 
+            fhir:Coding.code    [ fhir:value    ?code    ];  
+            fhir:Coding.system  [ fhir:value    ?system  ]; 
+            fhir:Coding.display [ fhir:value    ?display ] 
+	    ] .
+  
+    FILTER ( str(?system) = 'SNOMED' ) . 
+    FILTER ( str(?code) = '57054005' ) . 
+        ?x fhir:ConceptMap.sourceUri ?concept_id .
+        ?x fhir:ConceptMap.targetUri ?desc_concept_id .
+        ?x fhir:ConceptMap.group.element.target.equivalence [ fhir:value "subsumes"^^xsd:string ] .
+
+    ?desc_concept_id    fhir:CodeableConcept.coding [ 
+            fhir:Coding.code    [ fhir:value    ?code1    ];  
+            fhir:Coding.system  [ fhir:value    ?system1  ]; 
+            fhir:Coding.display [ fhir:value    ?display1 ] 
+	    ] .
+
+      FILTER ( str(?system1) = 'SNOMED' ) . 
+    ?condition1 a fhir:Condition .
+ 	?condition1	fhir:Condition.subject	?patient1 .
+	?condition1	fhir:Condition.code	?desc_concept_id .
+
+  
+   }
+
+
+```
+
 
 ## Retrieve descendants for procedure
 
