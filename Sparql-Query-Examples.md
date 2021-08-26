@@ -139,6 +139,47 @@ SELECT DISTINCT ?concept_id ?code ?system ?display
 
 ```
 
+## Retrieve descendants for Observation
+
+```sparql
+
+PREFIX : <http://hl7.org/fhir/fhir.ttl#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX fhir: <http://hl7.org/fhir/>
+
+SELECT (count(?patient1) as ?count)
+        WHERE { 
+
+    ?obs a fhir:Observation .
+ 	?obs	fhir:Observation.subject	?patient .
+    ?obs	fhir:Observation.code	?concept_id . 
+
+ 	?concept_id    fhir:CodeableConcept.coding [ 
+            fhir:Coding.code    [ fhir:value    ?code    ];  
+            fhir:Coding.system  [ fhir:value    ?system  ]; 
+            fhir:Coding.display [ fhir:value    ?display ] 
+	    ] .
+  FILTER ( str(?code) = '16206004' )
+  
+          ?x fhir:ConceptMap.sourceUri ?concept_id .
+        ?x fhir:ConceptMap.targetUri ?desc_concept_id .
+        ?x fhir:ConceptMap.group.element.target.equivalence [ fhir:value "subsumes"^^xsd:string ] .
+  
+    ?obs a fhir:Observation .
+ 	?obs	fhir:Observation.subject	?patient1 .
+    ?obs	fhir:Observation.code	?desc_concept_id . 
+
+  
+} 
+
+
+```
+
+
+
 ## Patient
 
 ```ttl
